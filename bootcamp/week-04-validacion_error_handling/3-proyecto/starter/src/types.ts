@@ -1,17 +1,22 @@
 // ============================================
-// TYPES — adapta Item al recurso de tu dominio
-// Ejemplo: Book, Medicine, Member, Dish, etc.
+// TYPES — Entidad Project para Construimos SAS
+// Dominio: construcción, gestión de proyectos de obra
 // ============================================
 
-// TODO: renombra Item y sus campos al recurso de tu dominio asignado
-export interface Item {
+// Entidad principal: proyecto de construcción
+export interface Project {
   id: number;
-  name: string;       // Renombra según tu dominio (title, medicationName, etc.)
-  description: string; // Puedes cambiar este campo por otros relevantes
-  price: number;
-  stock: number;
+  name: string;           // Nombre del proyecto (ej: "Torres del Parque")
+  description: string;    // Descripción de la obra
+  location: string;       // Ubicación de la construcción
+  budget: number;         // Presupuesto asignado en COP
+  startDate: string;      // Fecha de inicio estimada (YYYY-MM-DD)
+  status: ProjectStatus;  // Estado actual del proyecto
   createdAt: Date;
 }
+
+// Estados posibles de un proyecto de construcción
+export type ProjectStatus = 'planning' | 'in_progress' | 'completed' | 'on_hold';
 
 // Tipos de respuesta genéricos — no necesitan cambio
 export interface SingleResponse<T> {
