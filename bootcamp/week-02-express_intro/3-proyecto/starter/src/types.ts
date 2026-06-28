@@ -1,24 +1,30 @@
 // ============================================
 // TYPES: Interfaz del recurso principal
 // ============================================
-// Adapta los campos de Item a tu dominio asignado.
+// Dominio: Construimos SAS — gestión de proyectos de construcción
 //
-// Ejemplos por dominio:
-// - Biblioteca:   title: string; author: string; isbn: string; year: number;
-// - Farmacia:     name: string; price: number; stock: number; category: string;
-// - Gimnasio:     name: string; plan: string; memberSince: string;
-// - Restaurante:  name: string; price: number; category: string; available: boolean;
-// - Hotel:        roomNumber: string; type: string; pricePerNight: number; available: boolean;
+// Campos de un proyecto:
+// - name:       nombre del proyecto
+// - location:   ubicación de la obra
+// - budget:     presupuesto asignado en COP
+// - status:     estado actual del proyecto
+// - startDate:  fecha de inicio (ISO 8601)
+// - clientName: nombre del cliente que contrató la obra
 
-export interface Item {
+export type ProjectStatus = 'planning' | 'in_progress' | 'completed' | 'on_hold';
+
+export interface Project {
   id: number;
-  // TODO: reemplazar estos campos por los de tu dominio
   name: string;
-  description: string;
+  location: string;
+  budget: number;
+  status: ProjectStatus;
+  startDate: string;
+  clientName: string;
 }
 
-// DTO usado para crear un nuevo item (sin id, se genera automáticamente)
-export type CreateItemDto = Omit<Item, 'id'>;
+// DTO usado para crear un nuevo proyecto (sin id, se genera automáticamente)
+export type CreateProjectDto = Omit<Project, 'id'>;
 
-// DTO para actualización (todos los campos editables)
-export type UpdateItemDto = Partial<CreateItemDto>;
+// DTO para actualización parcial de un proyecto
+export type UpdateProjectDto = Partial<CreateProjectDto>;

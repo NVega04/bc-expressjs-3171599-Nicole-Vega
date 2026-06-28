@@ -1,7 +1,7 @@
 {
-  "name": "proyecto-semana-02",
+  "name": "construimos-sas-api",
   "version": "1.0.0",
-  "description": "Week 02 — Project: Express CRUD API with in-memory store",
+  "description": "Week 02 — Project: Construimos SAS — API REST para gestión de proyectos de construcción",
   "main": "dist/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",

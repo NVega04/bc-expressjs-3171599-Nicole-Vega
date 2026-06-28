@@ -1,16 +1,26 @@
 import { createApp } from './app.js';
 
-const PORT = process.env.PORT ?? '3000';
+// ============================================
+// ENTRY POINT: Arranque del servidor
+// ============================================
+// Implementa graceful shutdown para cerrar
+// el servidor limpiamente ante SIGTERM o SIGINT.
+
+const PORT = Number(process.env.PORT ?? '3000');
 const app = createApp();
 
-// TODO: Implementar graceful shutdown
-// El servidor debe cerrarse limpiamente ante SIGTERM o SIGINT.
-// Pistas:
-// - const server = app.listen(...) guarda la referencia al servidor
-// - process.on('SIGTERM', () => server.close(() => { ... }))
-// - process.on('SIGINT', () => server.close(() => { ... }))
-
-// Reemplaza esto con la implementación completa:
-app.listen(Number(PORT), () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+const server = app.listen(PORT, () => {
+  console.log(`🚧 Construimos SAS API corriendo en http://localhost:${PORT}`);
 });
+
+// Cierre controlado del servidor (graceful shutdown)
+function shutdown(signal: string) {
+  console.log(`\n[${signal}] Cerrando servidor...`);
+  server.close(() => {
+    console.log('Servidor cerrado.');
+    process.exit(0);
+  });
+}
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
