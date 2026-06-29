@@ -1,16 +1,8 @@
-// src/app.ts — Configuración de la aplicación Express
-// ============================================================
-// TODO: Registrar el router de tu recurso
-//
-// 1. Importar el router: import itemsRouter from './routes/items.routes';
-// 2. Registrarlo bajo la ruta correcta para tu dominio:
-//    app.use('/api/v1/books', itemsRouter);    // Biblioteca
-//    app.use('/api/v1/medications', itemsRouter); // Farmacia
-//    app.use('/api/v1/members', itemsRouter);  // Gimnasio
-//    (adapta según tu dominio)
-// ============================================================
+// src/app.ts — Configuración de la aplicación Express de Construimos SAS
+// Dominio: Gestión de proyectos de construcción
 
 import express from 'express';
+import projectsRouter from './routes/projects.routes';
 import { errorHandler } from './middlewares/errorHandler';
 import { notFound } from './middlewares/notFound';
 
@@ -19,14 +11,15 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Health check
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// TODO: importar y registrar tu router aquí
-// import itemsRouter from './routes/items.routes';
-// app.use('/api/v1/[nombre-recurso]', itemsRouter);
+// Rutas del dominio — Construimos SAS
+app.use('/api/v1/projects', projectsRouter);
 
+// Manejo de rutas no encontradas y errores globales
 app.use(notFound);
 app.use(errorHandler);
 
