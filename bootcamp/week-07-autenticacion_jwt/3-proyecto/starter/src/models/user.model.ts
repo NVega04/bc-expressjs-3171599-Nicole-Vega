@@ -1,18 +1,21 @@
 import mongoose, { Document, Schema } from 'mongoose';
 
 // ============================================
-// MODELO DE USUARIO
+// MODELO DE USUARIO — Construimos SAS
 // ============================================
-// El rol por defecto es 'user'. Si tu dominio requiere
-// roles adicionales (ej: 'admin', 'librarian', 'pharmacist'),
-// agrégalos al enum de la propiedad role.
+// Representa a un empleado de la empresa constructora.
+// Roles disponibles según el organigrama:
+//   - admin: administrador del sistema
+//   - engineer: ingeniero de obra
+//   - supervisor: supervisor de proyectos
+//   - user: empleado general (rol por defecto)
 // ============================================
 
 export interface IUser extends Document {
   email: string;
   password: string;
   name: string;
-  role: 'user' | 'admin';
+  role: 'user' | 'admin' | 'engineer' | 'supervisor';
   refreshToken?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -39,7 +42,7 @@ const userSchema = new Schema<IUser>(
     },
     role: {
       type: String,
-      enum: ['user', 'admin'],
+      enum: ['user', 'admin', 'engineer', 'supervisor'],
       default: 'user',
     },
     refreshToken: {
