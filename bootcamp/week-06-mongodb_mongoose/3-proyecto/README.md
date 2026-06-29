@@ -1,200 +1,98 @@
 # Proyecto Semana 06 — API REST con MongoDB + Mongoose
 
-## 🎯 Objetivo
+## Dominio
 
-Construir una API REST completa usando Express 5, TypeScript, Mongoose y MongoDB. La API debe incluir al menos **dos entidades relacionadas** con `populate()`, paginación, manejo de errores 11000 y CastError, y un seed con datos de prueba.
+**Construimos SAS** — Empresa de construcción colombiana que gestiona proyectos de obra civil y arquitectónica.
 
----
+## Entidades
 
-## 📋 Tu Dominio Asignado
+### Categoría de Obra (`Category`) — Entidad Secundaria (sin referencias)
 
-> **El instructor te asignará un dominio único al inicio del bootcamp.**
+| Campo | Tipo | Requerido | Único | Descripción |
+|-------|------|-----------|-------|-------------|
+| `name` | `String` | Sí | Sí | Nombre de la categoría (máx. 100 caracteres) |
+| `description` | `String` | No | No | Descripción de la categoría (máx. 500 caracteres) |
 
-Adapta todos los nombres de entidades, campos y lógica de negocio al dominio que se te asignó. Ejemplos de adaptación:
+### Proyecto (`Project`) — Entidad Principal (referencia a Category)
 
-| Dominio | Entidad Principal | Entidad Secundaria | Campo de Referencia |
-|---------|------------------|--------------------|---------------------|
-| 📖 Biblioteca | Book | Author | `author: ObjectId` |
-| 💊 Farmacia | Medicine | Supplier | `supplier: ObjectId` |
-| 🏋️ Gimnasio | Member | Plan | `plan: ObjectId` |
-| 🍽️ Restaurante | Dish | Category | `category: ObjectId` |
-| 🏥 Hospital | Patient | Doctor | `assignedDoctor: ObjectId` |
-| 🎥 Cine | Movie | Genre | `genre: ObjectId` |
-| 🏬 Tienda de mascotas | Pet | Species | `species: ObjectId` |
-| ✈️ Agencia de viajes | Tour | Destination | `destination: ObjectId` |
+| Campo | Tipo | Requerido | Descripción |
+|-------|------|-----------|-------------|
+| `name` | `String` | Sí | Nombre del proyecto (máx. 150 caracteres) |
+| `description` | `String` | No | Descripción del proyecto (máx. 1000 caracteres) |
+| `location` | `String` | Sí | Ubicación de la obra |
+| `budget` | `Number` | Sí | Presupuesto en pesos colombianos (mín. 0) |
+| `startDate` | `Date` | Sí | Fecha de inicio del proyecto |
+| `endDate` | `Date` | No | Fecha estimada de finalización |
+| `status` | `Enum` | No (default: `planned`) | `planned`, `in_progress`, `completed`, `cancelled` |
+| `category` | `ObjectId` → `Category` | Sí | Categoría de obra a la que pertenece |
 
----
+## Endpoints
 
-## ✅ Requisitos Funcionales
+### Categorías — `/api/v1/categories`
 
-### Entidades (adaptables a tu dominio)
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| `GET` | `/api/v1/categories` | Listar todas las categorías (ordenadas por nombre) |
+| `GET` | `/api/v1/categories/:id` | Obtener categoría por ID |
+| `POST` | `/api/v1/categories` | Crear categoría |
+| `PUT` | `/api/v1/categories/:id` | Actualizar categoría |
+| `DELETE` | `/api/v1/categories/:id` | Eliminar categoría |
 
-**Entidad Secundaria** (sin referencias) — ejemplo: `Category`, `Author`, `Supplier`:
-- `GET    /api/v1/[secundaria]`       — listar todas
-- `GET    /api/v1/[secundaria]/:id`   — obtener por ID
-- `POST   /api/v1/[secundaria]`       — crear
-- `PUT    /api/v1/[secundaria]/:id`   — actualizar
-- `DELETE /api/v1/[secundaria]/:id`   — eliminar
+### Proyectos — `/api/v1/projects`
 
-**Entidad Principal** (referencia a la secundaria) — ejemplo: `Product`, `Book`, `Member`:
-- `GET    /api/v1/[principal]`        — listar con paginación + populate()
-- `GET    /api/v1/[principal]/:id`    — obtener con populate()
-- `POST   /api/v1/[principal]`        — crear (validar que el ID de la secundaria sea válido)
-- `PUT    /api/v1/[principal]/:id`    — actualizar
-- `DELETE /api/v1/[principal]/:id`    — eliminar
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| `GET` | `/api/v1/projects` | Listar proyectos (paginado + populate de categoría) |
+| `GET` | `/api/v1/projects/:id` | Obtener proyecto por ID (con populate) |
+| `POST` | `/api/v1/projects` | Crear proyecto |
+| `PUT` | `/api/v1/projects/:id` | Actualizar proyecto |
+| `DELETE` | `/api/v1/projects/:id` | Eliminar proyecto |
 
 ### Paginación
 
 ```
-GET /api/v1/[principal]?page=1&limit=10
+GET /api/v1/projects?page=1&limit=10&search=torres
 ```
 
 Respuesta:
 ```json
 {
   "data": [...],
-  "total": 25,
+  "total": 8,
   "page": 1,
-  "totalPages": 3
+  "totalPages": 1
 }
 ```
 
----
+## Manejo de Errores
 
-## 🛠️ Stack Técnico
+| Código | Caso |
+|--------|------|
+| `400` | ID inválido (CastError) |
+| `404` | Entidad no encontrada |
+| `409` | Nombre duplicado (error 11000) |
+
+## Seed
+
+```bash
+pnpm seed
+```
+
+Inserta **4 categorías** (Residencial, Comercial, Industrial, Infraestructura) y **8 proyectos** con datos realistas de construcción.
+
+## Stack Técnico
 
 ```
 Node.js 22   |   Express 5.1.0   |   TypeScript 5.8.3
 Mongoose 9.4.1   |   MongoDB 7 (Docker)   |   Zod 4.3.6
 ```
 
----
+## Inicio Rápido
 
-## 📁 Estructura del Proyecto
-
+```bash
+cp .env.example .env
+docker compose up -d
+pnpm install
+pnpm seed
+pnpm dev
 ```
-starter/
-├── docker-compose.yml
-├── package.json
-├── tsconfig.json
-├── .env.example
-└── src/
-    ├── lib/
-    │   └── mongoose.ts          ← connectDB (dado)
-    ├── models/
-    │   ├── [secondary].model.ts ← TODO: definir schema
-    │   └── [primary].model.ts   ← TODO: definir schema con ref
-    ├── errors/
-    │   └── AppError.ts          (dado)
-    ├── middlewares/
-    │   ├── errorHandler.ts      (dado)
-    │   └── notFound.ts          (dado)
-    ├── schemas/
-    │   ├── [secondary].schema.ts ← TODO: validación Zod
-    │   └── [primary].schema.ts   ← TODO: validación Zod con ObjectId
-    ├── repositories/
-    │   ├── [secondary].repository.ts ← TODO: CRUD completo
-    │   └── [primary].repository.ts   ← TODO: CRUD + populate + error handling
-    ├── services/
-    │   ├── [secondary].service.ts    ← TODO
-    │   └── [primary].service.ts      ← TODO
-    ├── controllers/
-    │   ├── [secondary].controller.ts ← TODO
-    │   └── [primary].controller.ts   ← TODO
-    ├── routes/
-    │   ├── [secondary].routes.ts     ← TODO
-    │   └── [primary].routes.ts       ← TODO
-    ├── app.ts                        ← TODO: montar ambos routers
-    ├── server.ts                     (dado — connectDB antes de listen)
-    └── seed.ts                       ← TODO: insertar secundaria primero
-```
-
----
-
-## 💡 Guía de Implementación
-
-### 1. Definir los schemas de Mongoose
-
-```ts
-// TODO: Adaptar los campos a tu dominio
-// Entidad secundaria (sin refs):
-const secondarySchema = new Schema<ISecondary>({
-  name: { type: String, required: true, unique: true, trim: true },
-  // ... campos específicos de tu dominio
-}, { timestamps: true });
-
-// Entidad principal (con ref a secundaria):
-const primarySchema = new Schema<IPrimary>({
-  name: { type: String, required: true },
-  // Campo de referencia — ADAPTAR el nombre:
-  [secondary]: {
-    type: Schema.Types.ObjectId,
-    ref: '[SecondaryModelName]',
-    required: true,
-  },
-  // ... campos específicos de tu dominio
-}, { timestamps: true });
-```
-
-### 2. Validar en Zod
-
-```ts
-// El campo de referencia debe validarse como ObjectId (24 hex chars)
-const objectIdRegex = /^[0-9a-fA-F]{24}$/;
-
-export const createPrimarySchema = z.object({
-  name: z.string().min(1).max(100),
-  [secondary]: z.string().regex(objectIdRegex, 'ID inválido'),
-  // ... más campos
-});
-```
-
-### 3. Manejar errores en el repositorio
-
-```ts
-// Errores que DEBES manejar:
-// 11000 (unique) → AppError(409)
-// CastError      → AppError(400)
-// null devuelto  → AppError(404)
-```
-
-### 4. Seed: insertar secundaria primero
-
-```ts
-// SIEMPRE limpiar e insertar en este orden:
-await Primary.deleteMany({});
-await Secondary.deleteMany({});
-
-const [item1, item2] = await Secondary.insertMany([...]);
-await Primary.insertMany([
-  { ..., [secondary]: item1._id },
-  { ..., [secondary]: item2._id },
-]);
-```
-
----
-
-## 📌 Entregables
-
-1. **API funcional** — todos los endpoints responden correctamente
-2. **Código adaptado** — entidades con nombres y campos de tu dominio
-3. **Populate funcionando** — `GET /[principal]` devuelve la entidad secundaria como objeto
-4. **Errores manejados** — 400 (CastError), 404 (not found), 409 (duplicate)
-5. **Seed ejecutable** — `pnpm seed` inserta datos sin errores
-6. **README actualizado** — describe el dominio, entidades, campos y endpoints
-
-### Evidencia
-
-Incluye capturas de:
-- `GET /[principal]` mostrando el campo populado
-- `POST /[principal]` con éxito (201)
-- `POST /[principal]` con ID de secundaria inválido (400)
-- `POST /[principal]` con campo único duplicado (409)
-
----
-
-## 🔗 Recursos
-
-- [Mongoose Docs](https://mongoosejs.com/docs/)
-- [MongoDB Docker Hub](https://hub.docker.com/_/mongo)
-- Teoría semana 06: `1-teoria/`
